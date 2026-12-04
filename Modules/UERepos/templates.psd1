@@ -5,4 +5,5 @@
     content  = @{ Base = 'game';   Path = 'Content' }
     uproject = @{ Base = 'game';   Path = '*.uproject' }
     saved    = @{ Base = 'game';   Path = 'Saved' }
+    batch    = @{ Base = 'engine'; Path = 'Engine\Build\BatchFiles' }
 }

@@ -25,6 +25,25 @@ function Resolve-UEPath([string]$Repo, [string]$Target, [string]$SubPath) {
     if ($SubPath) { Join-Path $path $SubPath } else { $path }
 }
 
+function ubuild([string]$Repo, [string]$Target, [string]$Platform = 'Win64', [string]$Config = 'Development') {
+    if (-not $Repo -or -not $Target) { throw '用法: ubuild <仓库> <Target> [Platform] [Config] [UBT 参数...]' }
+    if (-not $script:Repos.ContainsKey($Repo)) { throw "未知仓库: '$Repo'" }
+
+    $bat = Resolve-UEPath $Repo build
+    $project = ''
+    if ($script:Repos[$Repo].ContainsKey('uproject') -or $script:Repos[$Repo].ContainsKey('game')) {
+        # \" survives the .bat round trip, so UBT still sees a quoted path.
+        $project = " -Project=\`"$(Resolve-UEPath $Repo uproject)\`""
+    }
+
+    $targets = @("-Target=$Target $Platform $Config$project")
+    # SCW is always Development. Skipped on -Clean so that cleaning a target does not wipe it too.
+    if ($Target -ne 'ShaderCompileWorker' -and $args -notcontains '-Clean') {
+        $targets += "-Target=ShaderCompileWorker Win64 Development$project -Quiet"
+    }
+    & $bat @targets @args
+}
+
 $handler = {
     param([string]$Target, [string]$SubPath)
     Resolve-UEPath $MyInvocation.MyCommand.Name $Target $SubPath
